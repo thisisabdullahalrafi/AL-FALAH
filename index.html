@@ -2224,6 +2224,30 @@ body.admin-mode .bottomnav .tab[data-tab="admin"]{display:none!important}
 .admin-chart-card .admin-chart-wrap{height:240px}
 #chartPie{max-height:240px}
 
+/* Mobile-first admin records: Savings, Profit and Withdraw render as readable cards. */
+.admin-table-wrap { width:100%; min-width:0; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+@media (max-width:700px) {
+  .admin-sheet-view .admin-panel { min-width:0; }
+  .admin-sheet-view .admin-table-wrap { overflow:visible; border:0; border-radius:0; margin:0; }
+  .admin-sheet-view .admin-table { width:100%; min-width:0; border:0; border-collapse:separate; border-spacing:0 10px; table-layout:fixed; }
+  .admin-sheet-view .admin-table thead { display:none; }
+  .admin-sheet-view .admin-table tbody { display:block; width:100%; }
+  .admin-sheet-view .admin-table tbody tr { display:block; width:100%; padding:8px 12px; margin:0 0 11px; background:#fff; border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow-sm); overflow:hidden; }
+  .admin-sheet-view .admin-table tbody td { display:grid; grid-template-columns:minmax(88px, 38%) minmax(0,1fr); align-items:start; gap:10px; width:100%; padding:9px 2px; border:0; border-bottom:1px solid var(--line-soft); white-space:normal; overflow-wrap:anywhere; font-size:12px; line-height:1.45; }
+  .admin-sheet-view .admin-table tbody td::before { content:attr(data-label); color:var(--muted); font-size:10px; font-weight:800; text-transform:capitalize; overflow-wrap:anywhere; }
+  .admin-sheet-view .admin-table tbody td:last-child { border-bottom:0; }
+  .admin-sheet-view .admin-table tbody td.admin-actions-cell { display:flex; justify-content:space-between; align-items:center; }
+  .admin-sheet-view .admin-table tbody td.admin-actions-cell::before { content:attr(data-label); }
+  .admin-sheet-view .admin-row-actions { justify-content:flex-end; gap:9px; }
+  .admin-sheet-view .admin-icon-action { width:36px; height:36px; border-radius:10px; }
+  .admin-sheet-view .admin-empty { display:block!important; text-align:center!important; padding:22px 10px!important; }
+  .admin-sheet-view .admin-empty::before { content:none!important; }
+}
+@media (max-width:380px) {
+  .admin-sheet-view .admin-table tbody tr { padding:7px 9px; }
+  .admin-sheet-view .admin-table tbody td { grid-template-columns:minmax(76px, 36%) minmax(0,1fr); gap:7px; font-size:11px; }
+}
+
 </style>
 </head>
 <body>
@@ -4821,7 +4845,7 @@ function renderAdminSheet() {
   if ($("adminTableBody")) {
     $("adminTableBody").innerHTML = filtered.map((r, i) => {
       const rowIndex = Number(r._rowIndex || r._ROWINDEX || 0);
-      return `<tr>${showCols.map((c) => `<td>${escapeHTML(String(adminVal(r, c) || "—"))}</td>`).join("")}<td><div class="admin-row-actions"><button class="admin-icon-action" type="button" title="Edit" data-admin-edit="${i}" data-admin-row="${rowIndex}"><i data-lucide="pencil" width="14"></i></button><button class="admin-icon-action delete" type="button" title="Delete" data-admin-delete="${i}" data-admin-row="${rowIndex}"><i data-lucide="trash-2" width="14"></i></button></div></td></tr>`;
+      return `<tr>${showCols.map((c) => `<td data-label="${escapeHTML(String(c).replace(/[_-]/g, " "))}">${escapeHTML(String(adminVal(r, c) || "—"))}</td>`).join("")}<td class="admin-actions-cell" data-label="${adminT("Actions", "কর্ম")}"><div class="admin-row-actions"><button class="admin-icon-action" type="button" title="Edit" data-admin-edit="${i}" data-admin-row="${rowIndex}"><i data-lucide="pencil" width="14"></i></button><button class="admin-icon-action delete" type="button" title="Delete" data-admin-delete="${i}" data-admin-row="${rowIndex}"><i data-lucide="trash-2" width="14"></i></button></div></td></tr>`;
     }).join("") || `<tr><td class="admin-empty" colspan="${Math.min(cols.length || 1, 7) + 1}">${adminT("No records found.", "কোনো রেকর্ড পাওয়া যায়নি।")}</td></tr>`;
     $("adminTableBody").querySelectorAll("[data-admin-edit]").forEach((b) => b.addEventListener("click", () => openAdminRecord("edit", filtered[Number(b.dataset.adminEdit)])));
     $("adminTableBody").querySelectorAll("[data-admin-delete]").forEach((b) => b.addEventListener("click", () => confirmAdminDelete(filtered[Number(b.dataset.adminDelete)])));
