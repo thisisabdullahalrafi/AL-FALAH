@@ -2558,7 +2558,7 @@ body.admin-mode .bottomnav .tab[data-tab="admin"]{display:none!important}
         </div>
         <div id="selectedMemberSavingsPanel" class="member-detail-panel hidden">
           <div class="section-card"><div class="section-head"><div class="section-icon"><i data-lucide="wallet" width="18"></i></div><div><h4>Savings History</h4><p>Recorded deposits</p></div>
-            <button class="btn-primary" type="button" id="addMemberSavingsBtn" style="margin-left:auto;min-height:38px;padding:0 14px;border-radius:12px;font-size:12px;display:inline-flex;align-items:center;gap:6px"><i data-lucide="plus" width="15"></i><span>Add Savings</span></button>
+
           </div><div class="toolbar" style="margin:0 0 12px"><label class="search-wrap"><i data-lucide="search" width="15"></i><input id="memberSavingsSearch" type="search" aria-label="Search member savings" placeholder="Search month…"></label><button class="btn-outline" type="button" id="memberSavingsClear">Clear</button></div><div id="selectedMemberSavings"></div></div>
         </div>
       </div>
@@ -5413,8 +5413,8 @@ function switchTab(tab) {
     activeAdminSheet = tab;
     $("adminSheetView")?.classList.remove("hidden");
     if ($("adminSearch")) $("adminSearch").value = "";
-    // Hide "Add new" on savings tab (add from member profile); show for profit/withdraw
-    if ($("adminAddBtn")) $("adminAddBtn").classList.toggle("hidden", tab === "savings");
+    // Keep record-creation controls hidden on Savings, Profit and Withdraw tabs.
+    if ($("adminAddBtn")) $("adminAddBtn").classList.toggle("hidden", tab !== "members");
     renderAdminSheet();
   } else if (tab === "dashboard") {
     $("dashboardView")?.classList.remove("hidden");
